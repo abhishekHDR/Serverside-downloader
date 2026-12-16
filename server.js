@@ -1,46 +1,26 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+const fs = require('fs');
 
 const app = express();
 app.use(cors());
 app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(__dirname));
 
-app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+app.get('/health', (req, res) => {
+  res.json({ ok: true });
 });
 
-// YOUTUBE VIA COBALT - NO yt-dlp NEEDED
-app.get('/yt', async (req, res) => {
-  try {
-    const videoUrl = req.query.url;
-    if (!videoUrl) return res.status(400).json({ error: 'URL missing' });
-
-    const r = await fetch('https://api.cobalt.tools/api/json', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({
-        url: videoUrl,
-        vCodec: 'h264',
-        vQuality: '720',
-        aFormat: 'mp3',
-        isAudioOnly: false
-      })
-    });
-
-    const data = await r.json();
-    console.log('cobalt:', data);
-
-    if (data.url) return res.redirect(data.url);
-    if (data.picker) return res.json({ picker: data.picker });
-
-    return res.status(500).json({ error: 'Cobalt failed', details: data });
-  } catch (e) {
-    console.error(e);
-    return res.status(500).json({ error: 'YT Error', details: String(e) });
-  }
+app.get('/', (req, res) => {
+  const p1 = path.join(__dirname, 'public', 'index.html');
+  const p2 = path.join(__dirname, 'index.html');
+  if (fs.existsSync(p1)) return res.sendFile(p1);
+  if (fs.existsSync(p2)) return res.sendFile(p2);
+  res.send('Server Live - index.html nahi mili');
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log('Server running on ' + PORT));
+app.listen(PORT, () => {
+  console.log('Server running on port ' + PORT);
+});
