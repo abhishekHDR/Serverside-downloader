@@ -5,6 +5,11 @@ function download() {
     return;
   }
 
-  const serverUrl = "https://serverside-downloader.onrender.com/download?url=" + encodeURIComponent(link);
-  window.open(serverUrl, '_blank');
+  // Agar YouTube ka link hai to /yt pe bhejo, warna /download pe
+  let endpoint = "/download";
+  if (link.includes("youtube.com") || link.includes("youtu.be")) {
+    endpoint = "/yt";
+  }
+
+  window.open(endpoint + "?url=" + encodeURIComponent(link), "_blank");
 }
