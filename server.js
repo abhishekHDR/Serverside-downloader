@@ -15,7 +15,9 @@ app.get('/download', async (req, res) => {
     res.setHeader('Content-Type', response.headers.get('content-type') || 'application/octet-stream');
     const buffer = Buffer.from(await response.arrayBuffer());
     res.send(buffer);
-  } catch (e) { res.send("Error aa gaya: " + e.message); }
+  } catch (e) {
+    res.send("Error aa gaya: " + e.message);
+  }
 });
 
 // YouTube ke liye - Cobalt se
@@ -23,22 +25,6 @@ app.get('/yt', async (req, res) => {
   const ytUrl = req.query.url;
   if (!ytUrl) return res.send("Bhai YouTube url to de!");
   try {
-    const response = await fetch("https://api.cobalt.tools/api/json", {
-      method: "POST",
-      headers: { "Accept": "application/json", "Content-Type": "application/json" },
-      body: JSON.stringify({ url: ytUrl, vQuality: "720", filenamePattern: "basic", isAudioOnly: false })
-    });
-    const data = await response.json();
-    if (!data.url) return res.send("YT Error: Cobalt se link nahi mila! " + JSON.stringify(data));
-    res.redirect(data.url);
-  } catch (e) {
-    res.send("YT Error: " + e.message);
-  }
-});
-
-app.get('/', (req, res) => {
-  res.sendFile(__dirname + '/index.html');
-});
-
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log("Server chal gaya port " + PORT));
+    const apiRes = await fetch('https://api.cobalt.tools/api/json', {
+      method: 'POST',
+      headers
